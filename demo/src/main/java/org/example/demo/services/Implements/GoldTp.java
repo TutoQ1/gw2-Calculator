@@ -12,6 +12,8 @@ public class GoldTp{
     long value = 0;
     double price = 0;
     double finalPrice = 0;
+
+
     public void goldTp(double gold,double silver, double copper, double x,double tp){
         gold *= 10000;
         silver *= 100;
@@ -20,6 +22,7 @@ public class GoldTp{
         price = (double) value * tp/100;
         finalPrice = price * (x*250);
     }
+
     public Valuables getResult(){
         return valuables.conversionDouble(finalPrice);
     }

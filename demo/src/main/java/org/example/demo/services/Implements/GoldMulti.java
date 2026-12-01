@@ -19,6 +19,7 @@ public class GoldMulti{
             silver *= 100;
             value += (long) (gold + silver + copper) * Multi;
     }
+
     public Valuables getResult (){
         return valuables.conversion(value);
     }
