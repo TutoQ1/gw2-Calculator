@@ -6,6 +6,9 @@ import org.example.demo.entity.Valuables;
 
 public class GoldSum{
 
+    /*
+    para este cosntructor, mejor hago una abstraccion de la entidad y sus metodos para evitar alta dependencia
+     */
     Valuables valuables = new Valuables();
     long value = 0;
 
