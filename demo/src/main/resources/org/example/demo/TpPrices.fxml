@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="org.example.demo.controllers.TpPricesController"
+      spacing="10" prefWidth="1024" prefHeight="720"
+      style="-fx-background-color: #fafafa;">
+    <padding>
+        <Insets top="22" right="32" bottom="20" left="32" />
+    </padding>
+
+    <Label text="TRADING POST PRICES"
+           style="-fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;" />
+    <Label text="Search by name, item ID or in-game chat link. Prices are loaded live from api.guildwars2.com."
+           wrapText="true"
+           style="-fx-font-size: 13px; -fx-text-fill: #5d6d7e;" />
+
+    <HBox alignment="CENTER_LEFT" spacing="8">
+        <TextField fx:id="txtSearch" promptText="Item name, ID or chat link, for example [&amp;AgEdbwAA]"
+                   prefWidth="430" />
+        <Button fx:id="btnSearch" text="SEARCH" onAction="#search" prefWidth="100" />
+        <Button fx:id="btnClear" text="CLEAR" onAction="#clear" prefWidth="90" />
+    </HBox>
+
+    <Label fx:id="lblStatus" wrapText="true"
+           style="-fx-text-fill: #7f8c9b; -fx-font-size: 12px;" />
+
+    <HBox spacing="18" VBox.vgrow="ALWAYS">
+        <VBox spacing="6" prefWidth="360" minWidth="300">
+            <Label text="Search results"
+                   style="-fx-font-weight: bold; -fx-text-fill: #34495e;" />
+            <ListView fx:id="lstResults" prefHeight="420" VBox.vgrow="ALWAYS" />
+        </VBox>
+
+        <VBox spacing="10" HBox.hgrow="ALWAYS"
+              style="-fx-background-color: #ffffff; -fx-background-radius: 8; -fx-border-color: #e3e8ee; -fx-border-radius: 8; -fx-padding: 16;">
+            <Label fx:id="lblItemName" text="Search for an item" wrapText="true"
+                   style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;" />
+            <Label fx:id="lblItemMeta" text="Prices come from the official Guild Wars 2 API."
+                   wrapText="true"
+                   style="-fx-font-size: 12px; -fx-text-fill: #7f8c9b;" />
+
+            <GridPane hgap="14" vgap="6">
+                <columnConstraints>
+                    <ColumnConstraints halignment="RIGHT" minWidth="170" prefWidth="180" />
+                    <ColumnConstraints halignment="LEFT" minWidth="150" prefWidth="170" />
+                    <ColumnConstraints halignment="RIGHT" minWidth="110" prefWidth="120" />
+                    <ColumnConstraints halignment="LEFT" minWidth="80" prefWidth="90" />
+                </columnConstraints>
+
+                <Label text="Highest buy order" GridPane.rowIndex="0" GridPane.columnIndex="0"
+                       style="-fx-text-fill: #34495e;" />
+                <Label fx:id="lblBuy" text="—" GridPane.rowIndex="0" GridPane.columnIndex="1"
+                       style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1e8449;" />
+                <Label text="Buy orders" GridPane.rowIndex="0" GridPane.columnIndex="2"
+                       style="-fx-text-fill: #34495e;" />
+                <Label fx:id="lblBuyQty" text="—" GridPane.rowIndex="0" GridPane.columnIndex="3"
+                       style="-fx-text-fill: #2c3e50;" />
+
+                <Label text="Lowest sell listing" GridPane.rowIndex="1" GridPane.columnIndex="0"
+                       style="-fx-text-fill: #34495e;" />
+                <Label fx:id="lblSell" text="—" GridPane.rowIndex="1" GridPane.columnIndex="1"
+                       style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #b9770e;" />
+                <Label text="Sell listings" GridPane.rowIndex="1" GridPane.columnIndex="2"
+                       style="-fx-text-fill: #34495e;" />
+                <Label fx:id="lblSellQty" text="—" GridPane.rowIndex="1" GridPane.columnIndex="3"
+                       style="-fx-text-fill: #2c3e50;" />
+            </GridPane>
+
+            <HBox alignment="CENTER_LEFT" spacing="8">
+                <Label text="Quantity:" style="-fx-text-fill: #34495e;" />
+                <TextField fx:id="txtQuantity" prefWidth="90" promptText="1" />
+                <Label text="units"
+                       style="-fx-text-fill: #7f8c9b;" />
+            </HBox>
+
+            <GridPane hgap="14" vgap="6">
+                <columnConstraints>
+                    <ColumnConstraints halignment="RIGHT" minWidth="170" prefWidth="180" />
+                    <ColumnConstraints halignment="LEFT" minWidth="150" prefWidth="170" />
+                </columnConstraints>
+
+                <Label text="Instant sell net" GridPane.rowIndex="0" GridPane.columnIndex="0"
+                       style="-fx-text-fill: #34495e;" />
+                <Label fx:id="lblInstantNet" text="—" GridPane.rowIndex="0" GridPane.columnIndex="1"
+                       style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;" />
+
+                <Label text="List at lowest net" GridPane.rowIndex="1" GridPane.columnIndex="0"
+                       style="-fx-text-fill: #34495e;" />
+                <Label fx:id="lblListNet" text="—" GridPane.rowIndex="1" GridPane.columnIndex="1"
+                       style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;" />
+
+                <Label text="Break-even vs vendor" GridPane.rowIndex="2" GridPane.columnIndex="0"
+                       style="-fx-text-fill: #34495e;" />
+                <Label fx:id="lblBreakEven" text="—" GridPane.rowIndex="2" GridPane.columnIndex="1"
+                       style="-fx-font-size: 13px; -fx-text-fill: #2c3e50;" />
+            </GridPane>
+
+            <Label fx:id="lblAdvice" text="Enter a name, an item ID or a chat link to begin."
+                   wrapText="true"
+                   style="-fx-font-size: 12px; -fx-text-fill: #2c3e50;" />
+            <Label fx:id="lblUpdated" text=""
+                   style="-fx-font-size: 11px; -fx-text-fill: #95a5a6;" />
+        </VBox>
+    </HBox>
+</VBox>

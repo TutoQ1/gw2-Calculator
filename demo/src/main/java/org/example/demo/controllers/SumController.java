@@ -3,17 +3,22 @@ package org.example.demo.controllers;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
-import org.example.demo.controllers.methods.MethodController;
-import org.example.demo.entity.Valuables;
-import org.example.demo.services.Implements.GoldSum;
+import org.example.demo.controllers.ui.ViewHelper;
+import org.example.demo.model.CoinParser;
+import org.example.demo.model.Coins;
+import org.example.demo.services.SumService;
+import org.example.demo.services.impl.SumServiceImpl;
 
 import java.net.URL;
 import java.util.ResourceBundle;
 
 public class SumController implements Initializable {
+
+    private final SumService sumService = new SumServiceImpl();
 
     @FXML private Label labelTitleSum;
     @FXML private Label labelSubTitleSum1;
@@ -29,81 +34,66 @@ public class SumController implements Initializable {
     @FXML private ImageView silver;
     @FXML private ImageView copper;
     @FXML private Label added;
-
-    GoldSum goldSum = new GoldSum();
-    MethodController method = new MethodController();
+    @FXML private Button buttonSumPlus;
+    @FXML private Button buttonSumResult;
+    @FXML private Button btnReset;
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         labelTitleSum.setText("GOLD SUMATORY");
         labelTitleSum.setAlignment(Pos.BASELINE_CENTER);
-        labelSubTitleSum1.setText("Input the asked amounts for each currency");
+        labelSubTitleSum1.setText("Input the amounts for each currency");
         labelSubTitleSum1.setAlignment(Pos.BASELINE_CENTER);
-        labelSubTitleSum2.setText("for more info, check the user guide");
+        labelSubTitleSum2.setText("Press SUM to add another amount, then RESULT.");
         labelSubTitleSum2.setAlignment(Pos.BASELINE_CENTER);
+
         txtSumGold.setPromptText("gold");
         txtSumSilver.setPromptText("silver");
         txtSumCopper.setPromptText("copper");
-        method.hideResultLabels(lbl_Gold,lbl_Silver,lbl_Copper);
-        added.setVisible(false);
-        gold.setVisible(false); silver.setVisible(false); copper.setVisible(false);
+
+        ViewHelper.visible(false, lbl_Gold, lbl_Silver, lbl_Copper, gold, silver, copper, added);
+        ViewHelper.hideError(lblError);
+
+        ViewHelper.tooltip(txtSumGold, "Gold coins. Decimals are allowed, for example 1.5.");
+        ViewHelper.tooltip(txtSumSilver, "Silver coins. 100 silver = 1 gold.");
+        ViewHelper.tooltip(txtSumCopper, "Copper coins. 100 copper = 1 silver.");
+        ViewHelper.tooltip(buttonSumPlus, "Add the current amount to the total. You can press it several times.");
+        ViewHelper.tooltip(buttonSumResult, "Show the accumulated total.");
+        ViewHelper.tooltip(btnReset, "Clear the total and all fields.");
     }
 
     @FXML
-    public void sumValue(){
+    public void sumValue() {
+        try {
+            Coins amount = CoinParser.parseParts(
+                    txtSumGold.getText(), txtSumSilver.getText(), txtSumCopper.getText());
 
-            try {
-                lblError.setVisible(false);
-                //Gold input
-                String textGold = txtSumGold.getText();
-                double gold1 = Double.parseDouble(textGold);
-                //silver input
-                String textSilver = txtSumSilver.getText();
-                double silver1 = Integer.parseInt(textSilver);
-                //copper input
-                String textCopper = txtSumCopper.getText();
-                double copper1 = Integer.parseInt(textCopper);
-                //call the method @sumGold to add amounts until the user stop its
+            sumService.add(amount);
 
-                goldSum.validation(gold1,silver1,copper1);
-                goldSum.sumGold(gold1, silver1, copper1);
-                method.hideImages(gold,silver,copper);
-                method.resetValue1(txtSumGold, txtSumCopper, txtSumSilver);
-                method.showTemporary(added,1);
-
-            } catch (IllegalArgumentException e) {
-                method.showError(lblError,e);
-            } catch (Exception e) {
-                lblError.setText("Fill all the fields");
-                lblError.setAlignment(Pos.BASELINE_CENTER);
-                lblError.setVisible(true);
-            }
-
+            ViewHelper.clear(txtSumGold, txtSumSilver, txtSumCopper);
+            ViewHelper.visible(false, lbl_Gold, lbl_Silver, lbl_Copper, gold, silver, copper);
+            ViewHelper.hideError(lblError);
+            ViewHelper.showTemporary(added, 1);
+        } catch (IllegalArgumentException exception) {
+            ViewHelper.showError(lblError, exception);
+        }
     }
 
     @FXML
-    public void showResult(){
+    public void showResult() {
+        Coins total = sumService.total();
 
-        lblError.setVisible(false);
-        Valuables valuables = goldSum.getSumGold();
-
-        lbl_Gold.setText(String.valueOf((int)valuables.getGold()));
-        lbl_Silver.setText(String.valueOf((int) valuables.getSilver()));
-        lbl_Copper.setText(String.valueOf((int) valuables.getCopper()));
-
-        method.resetValue1(txtSumGold,txtSumCopper,txtSumSilver);
-        method.showResultLabels(lbl_Gold,lbl_Silver,lbl_Copper);
-        method.showImages(gold,silver,copper);
-
+        ViewHelper.setMoney(lbl_Gold, lbl_Silver, lbl_Copper, total);
+        ViewHelper.visible(true, lbl_Gold, lbl_Silver, lbl_Copper, gold, silver, copper);
+        ViewHelper.clear(txtSumGold, txtSumSilver, txtSumCopper);
+        ViewHelper.hideError(lblError);
     }
 
     @FXML
-    public void reset(){
-
-        method.resetValue1(txtSumGold,txtSumCopper,txtSumSilver);
-        method.hideResultLabels(lbl_Gold,lbl_Silver,lbl_Copper);
-        lblError.setVisible(false);
-        method.hideImages(gold,silver,copper);
-        goldSum.reset();
+    public void reset() {
+        sumService.reset();
+        ViewHelper.clear(txtSumGold, txtSumSilver, txtSumCopper);
+        ViewHelper.visible(false, lbl_Gold, lbl_Silver, lbl_Copper, gold, silver, copper);
+        ViewHelper.hideError(lblError);
     }
 }

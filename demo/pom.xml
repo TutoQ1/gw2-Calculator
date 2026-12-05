@@ -74,6 +74,13 @@
                 </executions>
             </plugin>
 
+            <!-- 2b. tests con JUnit 5 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.2</version>
+            </plugin>
+
             <!-- 3. genera el instalador .exe -->
             <plugin>
                 <groupId>org.panteleyev</groupId>

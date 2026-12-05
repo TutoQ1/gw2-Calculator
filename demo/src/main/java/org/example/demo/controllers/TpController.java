@@ -3,100 +3,136 @@ package org.example.demo.controllers;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.scene.image.ImageView;
-import org.example.demo.controllers.methods.MethodController;
-import org.example.demo.entity.Valuables;
-import org.example.demo.services.Implements.GoldTp;
+import org.example.demo.AppContext;
+import org.example.demo.controllers.ui.ViewHelper;
+import org.example.demo.model.CoinParser;
+import org.example.demo.model.Coins;
+import org.example.demo.model.SaleBreakdown;
+import org.example.demo.services.SaleService;
+import org.example.demo.services.impl.TradingPostSaleService;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.net.URL;
 import java.util.ResourceBundle;
 
+/**
+ * Trading Post sale calculator.
+ *
+ * <p>The user enters the price of a single unit and how many units are sold.
+ * The controller shows the gross amount, both real fees (5% listing and 10%
+ * exchange, each rounded up with a minimum of 1 copper) and the net amount the
+ * seller actually receives.</p>
+ */
 public class TpController implements Initializable {
-    MethodController method = new MethodController();
-    GoldTp goldTp = new GoldTp();
+
+    private SaleService saleService = new TradingPostSaleService();
 
     @FXML private Label lbl_Title;
     @FXML private Label lbl_Sub1;
     @FXML private TextField txt_Gold;
     @FXML private TextField txt_Silver;
     @FXML private TextField txt_Copper;
-    @FXML private Label lbl_Info;
-    @FXML private Label lbl_Gold;
-    @FXML private Label lbl_Silver;
-    @FXML private Label lbl_Copper;
-    @FXML private Label lbl_Error;
     @FXML private TextField txt_value;
-    @FXML private TextField txt_Tp;
-    @FXML private ImageView gold;
-    @FXML private ImageView silver;
-    @FXML private ImageView copper;
+    @FXML private Label lbl_Error;
+    @FXML private Label lblGross;
+    @FXML private Label lblListing;
+    @FXML private Label lblExchange;
+    @FXML private Label lblNet;
+    @FXML private Label lblNetUnit;
+    @FXML private Label lbl_Info;
     @FXML private Label added;
+    @FXML private Button btn_Calc;
+    @FXML private Button btn_Reset;
 
     @Override
-    public void initialize(URL url, ResourceBundle bundle){
+    public void initialize(URL url, ResourceBundle resourceBundle) {
         lbl_Title.setText("TP@ VALUER");
         lbl_Title.setAlignment(Pos.BASELINE_CENTER);
-        lbl_Sub1.setText("Input the asked currency");
+        lbl_Sub1.setText("Enter the sell price per unit and how many units you are selling");
         lbl_Sub1.setAlignment(Pos.BASELINE_CENTER);
-        lbl_Info.setText("for more info, check the user guide");
-        lbl_Info.setAlignment(Pos.BASELINE_CENTER);
-        txt_Gold.setPromptText("Gold"); txt_Silver.setPromptText("Silver"); txt_Copper.setPromptText("Copper");
-        txt_value.setPromptText("number"); txt_Tp.setPromptText("TP@");
-        method.hideResultLabels(lbl_Gold,lbl_Silver,lbl_Copper);
-        method.hideImages(gold,silver,copper);
-        added.setVisible(false);
+
+        txt_Gold.setPromptText("Gold");
+        txt_Silver.setPromptText("Silver");
+        txt_Copper.setPromptText("Copper");
+        txt_value.setPromptText("units");
+        lbl_Info.setText("Fees: 5% listing + 10% exchange, both rounded up with a 1 copper minimum.");
+
+        ViewHelper.visible(false, lblGross, lblListing, lblExchange, lblNet, lblNetUnit, added);
+        ViewHelper.hideError(lbl_Error);
+
+        ViewHelper.tooltip(txt_Gold, "Gold part of the price of one unit.");
+        ViewHelper.tooltip(txt_Silver, "Silver part of the price of one unit.");
+        ViewHelper.tooltip(txt_Copper, "Copper part of the price of one unit.");
+        ViewHelper.tooltip(txt_value, "Number of units you are selling. A full stack is 250 units.");
+        ViewHelper.tooltip(btn_Calc, "Show the gross amount, fees and net profit.");
+        ViewHelper.tooltip(btn_Reset, "Clear all fields and results.");
     }
+
+    /**
+     * Called by {@link MainController} so every tab shares the same services.
+     */
+    public void setContext(AppContext context) {
+        this.saleService = context.saleService();
+    }
+
     @FXML
-    public void handleMore(){
+    public void calculate() {
         try {
-            String txtGold = txt_Gold.getText();
-            double gold1 = Double.parseDouble(txtGold);
-            String txtSilver = txt_Silver.getText();
-            double silver1 = Double.parseDouble(txtSilver);
-            String txtCopper = txt_Copper.getText();
-            double copper1 = Double.parseDouble(txtCopper);
-            String txtStack = txt_value.getText();
-            int stack = Integer.parseInt(txtStack);
-            String txtTp = txt_Tp.getText();
-            double tp = Double.parseDouble(txtTp);
+            Coins unitPrice = CoinParser.parseParts(
+                    txt_Gold.getText(), txt_Silver.getText(), txt_Copper.getText());
+            long quantity = parseQuantity();
 
-            goldTp.validation(gold1, silver1, copper1, stack, tp);
-            goldTp.goldTp(gold1, silver1, copper1, stack, tp);
-            method.resetValue(txt_Gold,txt_Silver,txt_Copper,txt_Tp);txt_value.setText(null);
-            method.hideResultLabels(lbl_Gold,lbl_Silver,lbl_Copper);
-            method.hideImages(gold,silver,copper);
-            method.showTemporary(added,1);
+            SaleBreakdown breakdown = saleService.sale(unitPrice, quantity);
+            showBreakdown(breakdown);
 
-        }catch (IllegalArgumentException e){
-            method.showError(lbl_Error,e);
-        }catch (Exception e){
-            lbl_Error.setText("Fill all the fields");
-            lbl_Error.setAlignment(Pos.BASELINE_CENTER);
-            lbl_Error.setVisible(true);
+            ViewHelper.hideError(lbl_Error);
+            ViewHelper.showTemporary(added, 1);
+        } catch (IllegalArgumentException exception) {
+            ViewHelper.showError(lbl_Error, exception);
+            ViewHelper.visible(false, lblGross, lblListing, lblExchange, lblNet, lblNetUnit);
         }
     }
+
     @FXML
-    public void showResult(){
-        Valuables valuables = goldTp.getResult();
-
-        lbl_Error.setVisible(false);
-        lbl_Gold.setText(String.valueOf((int)valuables.getGold()));
-        lbl_Silver.setText(String.valueOf((int)valuables.getSilver()));
-        lbl_Copper.setText(String.valueOf((int)valuables.getCopper()));
-
-        method.showResultLabels(lbl_Gold,lbl_Silver,lbl_Copper);
-        method.showImages(gold,silver,copper);
-        method.resetValue(txt_Gold,txt_Silver,txt_Copper,txt_Tp);txt_value.setText(null);
+    public void reset() {
+        ViewHelper.clear(txt_Gold, txt_Silver, txt_Copper, txt_value);
+        ViewHelper.visible(false, lblGross, lblListing, lblExchange, lblNet, lblNetUnit, added);
+        ViewHelper.hideError(lbl_Error);
+        lbl_Info.setText("Fees: 5% listing + 10% exchange, both rounded up with a 1 copper minimum.");
     }
-    @FXML
-    public void reset(){
-        goldTp.reset1();
-        method.hideResultLabels(lbl_Gold,lbl_Silver,lbl_Copper);
-        method.resetValue(txt_Gold,txt_Silver,txt_Copper,txt_Tp);txt_value.setText(null);
-        lbl_Error.setVisible(false);
-        method.hideImages(gold,silver,copper);
 
+    private void showBreakdown(SaleBreakdown breakdown) {
+        ViewHelper.setMoney(lblGross, breakdown.gross());
+        ViewHelper.setMoney(lblListing, breakdown.listingFee());
+        ViewHelper.setMoney(lblExchange, breakdown.exchangeFee());
+        ViewHelper.setMoney(lblNet, breakdown.net());
+
+        BigDecimal netPerUnit = BigDecimal.valueOf(breakdown.net().totalCopper())
+                .divide(BigDecimal.valueOf(breakdown.quantity()), 2, RoundingMode.HALF_UP);
+        lblNetUnit.setText(netPerUnit.toPlainString() + " copper");
+
+        lbl_Info.setText("Selling " + breakdown.quantity() + " units at "
+                + breakdown.unitPrice().format() + " each. Fees are charged on the gross amount.");
+        ViewHelper.visible(true, lblGross, lblListing, lblExchange, lblNet, lblNetUnit);
+    }
+
+    private long parseQuantity() {
+        String raw = txt_value.getText();
+        if (raw == null || raw.isBlank()) {
+            throw new IllegalArgumentException("Enter how many units you are selling");
+        }
+        try {
+            long quantity = Long.parseLong(raw.trim());
+            if (quantity <= 0) {
+                throw new IllegalArgumentException("The quantity must be greater than zero");
+            }
+            return quantity;
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("The quantity must be a whole number");
+        }
     }
 }
