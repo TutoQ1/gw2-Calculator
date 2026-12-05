@@ -1,99 +1,98 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.Cursor?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.image.Image?>
-<?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.shape.Line?>
-<?import javafx.scene.text.Font?>
 
-<VBox xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.demo.controllers.TpController">
-    <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="600.0" prefWidth="800.0">
-        <children>
-            <Label fx:id="lbl_Title" layoutX="9.0" layoutY="39.0" prefHeight="93.0" prefWidth="782.0" text="EXAMPLE" textAlignment="CENTER">
-                <font>
-                    <Font size="64.0" />
-                </font>
-            </Label>
-            <TextField fx:id="txt_Gold" layoutX="150.0" layoutY="234.0" prefHeight="25.0" prefWidth="71.0" />
-            <TextField fx:id="txt_Silver" layoutX="252.0" layoutY="234.0" prefHeight="25.0" prefWidth="71.0" />
-            <TextField fx:id="txt_Copper" layoutX="347.0" layoutY="234.0" prefHeight="25.0" prefWidth="71.0" />
-            <Label fx:id="lbl_Sub1" layoutX="131.0" layoutY="147.0" prefHeight="35.0" prefWidth="539.0" text="EXAMPLE" textAlignment="CENTER">
-                <font>
-                    <Font size="24.0" />
-                </font>
-            </Label>
-            <Button fx:id="btn_Mul" layoutX="290.0" layoutY="313.0" mnemonicParsing="false" onAction="#handleMore" text="MULT" />
-            <Button fx:id="btn_Result" layoutX="357.0" layoutY="313.0" mnemonicParsing="false" onAction="#showResult" text="RESULT">
-            <cursor>
-               <Cursor fx:constant="OPEN_HAND" />
-            </cursor></Button>
-            <Line endX="-13.0" endY="30.0" layoutX="362.0" layoutY="313.0" startX="-13.0" startY="-6.0" />
-            <Label fx:id="lbl_Info" layoutX="215.0" layoutY="370.0" prefHeight="17.0" prefWidth="359.0" text="Label" textAlignment="CENTER" textFill="#7c7c7c" />
-         <Label fx:id="lbl_Error" layoutX="168.0" layoutY="271.0" prefHeight="35.0" prefWidth="438.0" text="ERROR" textAlignment="CENTER" textFill="RED" visible="false">
-            <font>
-               <Font size="18.0" />
-            </font>
-         </Label>
-         <Button fx:id="btn_Reset" layoutX="433.0" layoutY="313.0" mnemonicParsing="false" onAction="#reset" text="RESET" />
-         <Line endX="-13.0" endY="30.0" layoutX="434.0" layoutY="313.0" startX="-13.0" startY="-6.0" />
-         <Label layoutX="439.0" layoutY="238.0" text="X" />
-         <Label fx:id="added" layoutX="363.0" layoutY="280.0" text="ADDED" />
-         <TextField fx:id="txt_value" layoutX="463.0" layoutY="234.0" prefHeight="25.0" prefWidth="71.0" />
-         <Label layoutX="556.0" layoutY="238.0" text="\@" />
-         <TextField fx:id="txt_Tp" layoutX="580.0" layoutY="234.0" prefHeight="25.0" prefWidth="71.0" />
-         <HBox layoutX="273.0" layoutY="467.0" prefHeight="100.0" prefWidth="327.0" />
-         <HBox alignment="CENTER" layoutX="40.0" layoutY="417.0" prefHeight="100.0" prefWidth="711.0" spacing="20.0">
-            <children>
-               <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="5.0">
-                  <children>
-                        <Label fx:id="lbl_Gold" alignment="CENTER_RIGHT" prefHeight="40.0" prefWidth="240.0" text="label" textAlignment="RIGHT">
-                            <font>
-                                <Font size="28.0" />
-                            </font>
-                        </Label>
-                     <ImageView fx:id="gold" fitHeight="25.0" fitWidth="28.0" pickOnBounds="true" preserveRatio="true">
-                        <image>
-                           <Image url="@images/gold.png" />
-                        </image>
-                     </ImageView>
-                  </children>
-               </HBox>
-               <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="5.0">
-                  <children>
-                        <Label fx:id="lbl_Silver" alignment="CENTER_RIGHT" prefHeight="40.0" prefWidth="48.0" text="100">
-                            <font>
-                                <Font size="28.0" />
-                            </font>
-                        </Label>
-                     <ImageView fx:id="silver" fitHeight="25.0" fitWidth="28.0" pickOnBounds="true" preserveRatio="true">
-                        <image>
-                           <Image url="@images/silver.png" />
-                        </image>
-                     </ImageView>
-                  </children>
-               </HBox>
-               <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="5.0">
-                  <children>
-                     <Label fx:id="lbl_Copper" alignment="CENTER_RIGHT" prefHeight="40.0" prefWidth="48.0" text="Label">
-                        <font>
-                           <Font size="28.0" />
-                        </font>
-                     </Label>
-                     <ImageView fx:id="copper" fitHeight="25.0" fitWidth="28.0" pickOnBounds="true" preserveRatio="true">
-                        <image>
-                           <Image url="@images/copper.png" />
-                        </image>
-                     </ImageView>
-                  </children>
-               </HBox>
-            </children>
-         </HBox>
-        </children>
-    </AnchorPane>
-    </VBox>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="org.example.demo.controllers.TpController"
+      alignment="TOP_CENTER" spacing="12" prefWidth="1024" prefHeight="720"
+      style="-fx-background-color: #fafafa;">
+    <padding>
+        <Insets top="26" right="48" bottom="22" left="48" />
+    </padding>
+
+    <Label fx:id="lbl_Title" text="TP@ VALUER"
+           style="-fx-font-size: 36px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;" />
+    <Label fx:id="lbl_Sub1" text="Enter the sell price per unit and how many units you are selling"
+           wrapText="true" textAlignment="CENTER"
+           style="-fx-font-size: 15px; -fx-text-fill: #5d6d7e;" />
+
+    <GridPane hgap="10" vgap="10" alignment="CENTER">
+        <columnConstraints>
+            <ColumnConstraints halignment="RIGHT" minWidth="150" prefWidth="170" />
+            <ColumnConstraints minWidth="110" prefWidth="130" />
+            <ColumnConstraints minWidth="110" prefWidth="130" />
+            <ColumnConstraints minWidth="110" prefWidth="130" />
+        </columnConstraints>
+
+        <Label text="Price per unit" GridPane.rowIndex="0" GridPane.columnIndex="0"
+               style="-fx-font-weight: bold; -fx-text-fill: #34495e;" />
+        <Label text="Gold" GridPane.rowIndex="0" GridPane.columnIndex="1"
+               style="-fx-text-fill: #b7950b; -fx-font-weight: bold;" />
+        <Label text="Silver" GridPane.rowIndex="0" GridPane.columnIndex="2"
+               style="-fx-text-fill: #7f8c8d; -fx-font-weight: bold;" />
+        <Label text="Copper" GridPane.rowIndex="0" GridPane.columnIndex="3"
+               style="-fx-text-fill: #a04000; -fx-font-weight: bold;" />
+
+        <TextField fx:id="txt_Gold" promptText="0" GridPane.rowIndex="1" GridPane.columnIndex="1" />
+        <TextField fx:id="txt_Silver" promptText="0" GridPane.rowIndex="1" GridPane.columnIndex="2" />
+        <TextField fx:id="txt_Copper" promptText="0" GridPane.rowIndex="1" GridPane.columnIndex="3" />
+
+        <Label text="Quantity (units)" GridPane.rowIndex="2" GridPane.columnIndex="0"
+               style="-fx-font-weight: bold; -fx-text-fill: #34495e;" />
+        <TextField fx:id="txt_value" promptText="1" GridPane.rowIndex="2" GridPane.columnIndex="1" />
+    </GridPane>
+
+    <HBox alignment="CENTER" spacing="14">
+        <Button fx:id="btn_Calc" text="CALCULATE" onAction="#calculate" prefWidth="130" />
+        <Button fx:id="btn_Reset" text="RESET" onAction="#reset" prefWidth="100" />
+    </HBox>
+
+    <Label fx:id="lbl_Error" text="ERROR" textAlignment="CENTER" visible="false"
+           wrapText="true" maxWidth="700"
+           style="-fx-text-fill: #c0392b; -fx-font-size: 14px;" />
+    <Label fx:id="added" text="CALCULATED" visible="false"
+           style="-fx-text-fill: #1e8449; -fx-font-size: 13px;" />
+
+    <GridPane hgap="18" vgap="8" alignment="CENTER"
+              style="-fx-background-color: #ffffff; -fx-background-radius: 8; -fx-border-color: #e3e8ee; -fx-border-radius: 8; -fx-padding: 18;">
+        <columnConstraints>
+            <ColumnConstraints halignment="RIGHT" minWidth="190" prefWidth="210" />
+            <ColumnConstraints halignment="LEFT" minWidth="220" prefWidth="260" />
+        </columnConstraints>
+
+        <Label text="Gross sale value" GridPane.rowIndex="0" GridPane.columnIndex="0"
+               style="-fx-font-size: 15px; -fx-text-fill: #34495e;" />
+        <Label fx:id="lblGross" text="—" GridPane.rowIndex="0" GridPane.columnIndex="1"
+               style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;" />
+
+        <Label text="Listing fee (5%)" GridPane.rowIndex="1" GridPane.columnIndex="0"
+               style="-fx-font-size: 15px; -fx-text-fill: #34495e;" />
+        <Label fx:id="lblListing" text="—" GridPane.rowIndex="1" GridPane.columnIndex="1"
+               style="-fx-font-size: 16px; -fx-text-fill: #b9770e;" />
+
+        <Label text="Exchange fee (10%)" GridPane.rowIndex="2" GridPane.columnIndex="0"
+               style="-fx-font-size: 15px; -fx-text-fill: #34495e;" />
+        <Label fx:id="lblExchange" text="—" GridPane.rowIndex="2" GridPane.columnIndex="1"
+               style="-fx-font-size: 16px; -fx-text-fill: #b9770e;" />
+
+        <Label text="Net you receive" GridPane.rowIndex="3" GridPane.columnIndex="0"
+               style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;" />
+        <Label fx:id="lblNet" text="—" GridPane.rowIndex="3" GridPane.columnIndex="1"
+               style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #1e8449;" />
+
+        <Label text="Net per unit" GridPane.rowIndex="4" GridPane.columnIndex="0"
+               style="-fx-font-size: 15px; -fx-text-fill: #34495e;" />
+        <Label fx:id="lblNetUnit" text="—" GridPane.rowIndex="4" GridPane.columnIndex="1"
+               style="-fx-font-size: 15px; -fx-text-fill: #2c3e50;" />
+    </GridPane>
+
+    <Label fx:id="lbl_Info" wrapText="true" textAlignment="CENTER" maxWidth="760"
+           style="-fx-font-size: 13px; -fx-text-fill: #7f8c9b;" />
+</VBox>

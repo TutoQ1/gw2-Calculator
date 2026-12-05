@@ -3,23 +3,22 @@ package org.example.demo.controllers;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
-import org.example.demo.controllers.methods.MethodController;
-import org.example.demo.entity.Valuables;
-import org.example.demo.services.Implements.GoldMulti;
-import org.example.demo.services.Implements.GoldSum;
+import org.example.demo.controllers.ui.ViewHelper;
+import org.example.demo.model.CoinParser;
+import org.example.demo.model.Coins;
+import org.example.demo.services.MultiplyService;
+import org.example.demo.services.impl.MultiplyServiceImpl;
 
 import java.net.URL;
 import java.util.ResourceBundle;
 
-
 public class MultiController implements Initializable {
 
-    GoldMulti goldMulti = new GoldMulti();
-    GoldSum goldSum = new GoldSum();
-    MethodController method = new MethodController();
+    private final MultiplyService multiplyService = new MultiplyServiceImpl();
 
     @FXML private Label lbl_Title;
     @FXML private Label lbl_Sub1;
@@ -36,74 +35,81 @@ public class MultiController implements Initializable {
     @FXML private ImageView silver;
     @FXML private ImageView copper;
     @FXML private Label added;
+    @FXML private Button btn_Mul;
+    @FXML private Button btn_Result;
+    @FXML private Button btn_Reset;
 
     @Override
-    public void initialize(URL url, ResourceBundle resourceBundle){
+    public void initialize(URL url, ResourceBundle resourceBundle) {
         lbl_Title.setText("GOLD MULTIPLIER");
         lbl_Title.setAlignment(Pos.BASELINE_CENTER);
-        lbl_Sub1.setText("Input the asked currency");
+        lbl_Sub1.setText("Input the amount and the multiplier");
         lbl_Sub1.setAlignment(Pos.BASELINE_CENTER);
-        lbl_Info.setText("for more info, check the user guide");
+        lbl_Info.setText("Press MULT to add another multiplication, then RESULT.");
         lbl_Info.setAlignment(Pos.BASELINE_CENTER);
-        txt_Gold.setPromptText("Gold"); txt_Silver.setPromptText("Silver"); txt_Copper.setPromptText("Copper");txt_Multiplier.setPromptText("number");
-        method.hideResultLabels(lbl_Copper,lbl_Silver,lbl_Gold);
-        method.hideImages(gold,silver,copper);
-        added.setVisible(false);
 
+        txt_Gold.setPromptText("Gold");
+        txt_Silver.setPromptText("Silver");
+        txt_Copper.setPromptText("Copper");
+        txt_Multiplier.setPromptText("number");
+
+        ViewHelper.visible(false, lbl_Gold, lbl_Silver, lbl_Copper, gold, silver, copper, added);
+        ViewHelper.hideError(lbl_Error);
+
+        ViewHelper.tooltip(txt_Gold, "Gold part of the amount to multiply.");
+        ViewHelper.tooltip(txt_Silver, "Silver part of the amount to multiply.");
+        ViewHelper.tooltip(txt_Copper, "Copper part of the amount to multiply.");
+        ViewHelper.tooltip(txt_Multiplier, "Whole number multiplier. For example, 3 multiplies the amount by three.");
+        ViewHelper.tooltip(btn_Mul, "Multiply the amount and add it to the total.");
+        ViewHelper.tooltip(btn_Result, "Show the accumulated total.");
+        ViewHelper.tooltip(btn_Reset, "Clear the total and all fields.");
     }
-    @FXML
-    public void handleMore(){
 
+    @FXML
+    public void handleMore() {
         try {
-            String txtGold = txt_Gold.getText();
-            double valueGold = Double.parseDouble(txtGold);
+            Coins amount = CoinParser.parseParts(
+                    txt_Gold.getText(), txt_Silver.getText(), txt_Copper.getText());
+            long factor = parseFactor();
 
-            String txtSilver = txt_Silver.getText();
-            double valueSilver = Double.parseDouble(txtSilver);
+            multiplyService.accumulate(amount, factor);
 
-            String txtCopper = txt_Copper.getText();
-            double valueCopper = Double.parseDouble(txtCopper);
-
-            String txtMulti = txt_Multiplier.getText();
-            int valueMulti = Integer.parseInt(txtMulti);
-
-            goldMulti.validation(valueGold, valueSilver, valueCopper, valueMulti);
-            goldMulti.multiGold(valueGold, valueSilver, valueCopper, valueMulti);
-            method.resetValue(txt_Gold, txt_Silver, txt_Copper, txt_Multiplier);
-            method.hideImages(gold,silver,copper);
-            method.showTemporary(added,1);
-        }catch (IllegalArgumentException e){
-            method.showError(lbl_Error,e);
-        }catch (Exception e){
-            lbl_Error.setVisible(true);
-            lbl_Error.setText("Fill all the fields");
-            lbl_Error.setAlignment(Pos.BASELINE_CENTER);
+            ViewHelper.clear(txt_Gold, txt_Silver, txt_Copper, txt_Multiplier);
+            ViewHelper.visible(false, lbl_Gold, lbl_Silver, lbl_Copper, gold, silver, copper);
+            ViewHelper.hideError(lbl_Error);
+            ViewHelper.showTemporary(added, 1);
+        } catch (IllegalArgumentException exception) {
+            ViewHelper.showError(lbl_Error, exception);
         }
-
     }
 
     @FXML
-    public void showResult(){
-            Valuables valuables = goldMulti.getResult();
+    public void showResult() {
+        Coins total = multiplyService.total();
 
-            lbl_Error.setVisible(false);
-            lbl_Gold.setText(String.valueOf((int) valuables.getGold()));
-            lbl_Silver.setText(String.valueOf((int) valuables.getSilver()));
-            lbl_Copper.setText(String.valueOf((int) valuables.getCopper()));
-
-            method.resetValue(txt_Gold, txt_Silver, txt_Copper, txt_Multiplier);
-            method.showResultLabels(lbl_Gold, lbl_Silver, lbl_Copper);
-            method.showImages(gold,silver,copper);
-
+        ViewHelper.setMoney(lbl_Gold, lbl_Silver, lbl_Copper, total);
+        ViewHelper.visible(true, lbl_Gold, lbl_Silver, lbl_Copper, gold, silver, copper);
+        ViewHelper.clear(txt_Gold, txt_Silver, txt_Copper, txt_Multiplier);
+        ViewHelper.hideError(lbl_Error);
     }
+
     @FXML
-    public void reset(){
-        goldMulti.reset();
-        method.resetValue(txt_Gold,txt_Silver,txt_Copper,txt_Multiplier);
-        method.hideResultLabels(lbl_Gold,lbl_Silver,lbl_Copper);
-        method.hideImages(gold,silver,copper);
-        lbl_Error.setVisible(false);
+    public void reset() {
+        multiplyService.reset();
+        ViewHelper.clear(txt_Gold, txt_Silver, txt_Copper, txt_Multiplier);
+        ViewHelper.visible(false, lbl_Gold, lbl_Silver, lbl_Copper, gold, silver, copper);
+        ViewHelper.hideError(lbl_Error);
     }
 
-
+    private long parseFactor() {
+        String raw = txt_Multiplier.getText();
+        if (raw == null || raw.isBlank()) {
+            throw new IllegalArgumentException("Enter a multiplier");
+        }
+        try {
+            return Long.parseLong(raw.trim());
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("The multiplier must be a whole number");
+        }
+    }
 }

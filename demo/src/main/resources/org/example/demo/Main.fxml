@@ -3,7 +3,7 @@
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
 
-<TabPane xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.demo.controllers.MainController">
+<TabPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.demo.controllers.MainController">
     <tabs>
 
         <Tab text="Changelog">
@@ -36,9 +36,15 @@
             </content>
         </Tab>
 
-        <Tab text="TP@ valuer">
+        <Tab text="TP Prices">
             <content>
-                <fx:include source="TpValuer.fxml" />
+                <fx:include fx:id="tpPrices" source="TpPrices.fxml" />
+            </content>
+        </Tab>
+
+        <Tab text="TP@ Valuer">
+            <content>
+                <fx:include fx:id="tpValuer" source="TpValuer.fxml" />
             </content>
         </Tab>
 

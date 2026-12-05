@@ -36,7 +36,15 @@ public class ChangeController implements Initializable {
         labelChangelog.setAlignment(Pos.BASELINE_CENTER);
         labelMainTitle.setText("WELCOME!!!");
         labelMainTitle.setAlignment(Pos.BASELINE_CENTER);
-        textAreaMain.setText("ver - 0.1 - \nJUST RELEASE!!!");
+        textAreaMain.setText("""
+                ver - 0.2 -
+                * New "TP Prices" tab with live api.guildwars2.com prices.
+                * Search by item name, item ID or in-game chat link.
+                * Real Trading Post fees: 5% listing + 10% exchange.
+                * TP@ Valuer now shows gross, fees and net profit.
+                * Exact copper math (long), no floating point errors.
+                * Unit tests for money, fees, JSON and chat links.
+                """);
         textAreaMain.setScrollTop(0);
     }
 
